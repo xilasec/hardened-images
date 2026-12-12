@@ -1,6 +1,6 @@
 package:
   name: sqlite
-  version: 3.54.1
+  version: "3.55.0"
   epoch: 0
   description: SQLite library (libs and headers only)
   copyright:
@@ -8,7 +8,6 @@ package:
   checks:
     disabled:
       - usrmerge
-
 environment:
   contents:
     packages:
@@ -16,20 +15,18 @@ environment:
       - build-base
       - linux-headers
       - ca-certificates-bundle
-
 var-transforms:
   # 3.54.1 -> 3540100 (sqlite.org tarball naming)
   - from: ${{package.version}}
     match: ^(\d+)\.(\d+)\.(\d+)$
     replace: "${1}${2}0${3}00"
     to: tarball-version
-
 pipeline:
   # SHA3-256 b6ced585... as published on sqlite.org/download.html
   - uses: fetch
     with:
       uri: https://www.sqlite.org/2026/sqlite-autoconf-${{vars.tarball-version}}.tar.gz
-      expected-sha256: 926ef8d3eab93fbf6e06011901273eec076b25594a4e1cdadd50c987f4f6d64e
+      expected-sha256: 1d9c4569215c99f8e8e1c4a8aa405a89105de45bb1ce010a6bfba9dfa74049e8
   # Same feature flags as Alpine's sqlite, so it is a drop-in libsqlite3.so.0.
   - runs: |
       export CFLAGS="-O2 -DSQLITE_ENABLE_FTS3_PARENTHESIS -DSQLITE_ENABLE_COLUMN_METADATA \
@@ -42,7 +39,6 @@ pipeline:
       make -j"$(nproc)"
       make DESTDIR="${{targets.destdir}}" install
   - uses: strip
-
 subpackages:
   - name: sqlite-libs
     description: SQLite shared library
@@ -60,7 +56,6 @@ subpackages:
         - sqlite-libs
     pipeline:
       - uses: split/dev
-
 update:
   enabled: true
   release-monitor:
